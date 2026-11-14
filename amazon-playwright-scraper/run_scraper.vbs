@@ -6,7 +6,7 @@ Dim WshShell, fso, appDir
 Set WshShell = CreateObject("WScript.Shell")
 Set fso = CreateObject("Scripting.FileSystemObject")
 
-appDir = "C:\Users\chkam\OneDrive\Desktop\BrandFinder\SourceGenius\amazon-playwright-scraper"
+appDir = fso.GetParentFolderName(WScript.ScriptFullName)
 WshShell.CurrentDirectory = appDir
 
 Function ServerUp()

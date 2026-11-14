@@ -55,21 +55,21 @@ flowchart TD
 
 ## 🧩 Core Components
 
-### 1. `brand-finder-extension-v7.1.11/` — Manifest V3 Chrome Extension
+### 1. `brand-finder-extension-v7.1.11/` — Manifest V3 Chrome Extension (`v7.1.54`)
 The primary operator console. Running natively in the Chrome Sidepanel, it provides:
-- Live status telemetry, real-time extraction queues, and lead tables
-- Automated tab listener extracting ASINs directly as you browse Amazon
-- Integrated `watchdog.js` to ensure 24/7 background worker stability
-- Direct streaming to Google Sheets via `user-livewrite.gs`
+- Live status telemetry, real-time extraction queues, and lead tables with `validateResult()` quality gating
+- Automated tab listener and tabless fast-path extracting ASINs and brands directly from Amazon
+- Adaptive AIMD rate controller with `_sgRuntime` backoff persistence across MV3 service-worker restarts
+- Integrated `watchdog.js` and `stealth.js` content scripts plus Google Sheets sync (`user-livewrite.gs`)
 
-### 2. `brand_reader_v2.py` — Playwright Brand Reader Daemon
-A local HTTP daemon running on `127.0.0.1:8766`. It controls an anti-bot patched Chromium instance to fetch and parse Amazon product pages using real browser fingerprints, entirely bypassing CAPTCHA blocks.
+### 2. `amazon-playwright-scraper/` — Standalone Keyword→ASIN Playwright Reader
+A local Node.js/Express server (`server.js` on `127.0.0.1:3000`) that drives real headed Chromium instances via Playwright to search Amazon by keyword and extract validated ASIN records (`validateAsinRecord()`), quarantining malformed rows into `*.needs_review.csv`.
 
-### 3. `vpn_controller.py` — Automated Network Rotator
-A background sentinel that monitors network health. If Amazon serves a soft block or high latency is detected, the VPN controller automatically switches server nodes via local CLI commands (Mullvad, WireGuard, or OpenVPN) and resumes the pipeline transparently.
+### 3. `sg-vpn-controller/` — Companion IP-Rotation Chrome Extension (MV3)
+A dedicated Manifest V3 extension that rotates outbound proxy endpoints for `amazon.*` domains via deterministic `chrome.proxy` PAC routing (`; DIRECT` fallback) or optional native-host VPN control.
 
-### 4. `BrandScrapers/` — Data Pipeline Engine
-Batch CSV processing tools, Keepa historical sales velocity integration, and Google Sheets reconciliation utilities for enterprise workloads.
+### 4. `sg-vpn-native-host/` — Native Messaging Host
+Node.js native-messaging host (`host.mjs`) and AutoHotkey automation script (`UrbanVPN.ahk`) for desktop VPN fallback integration.
 
 ---
 
@@ -88,30 +88,26 @@ Source Genius validates official brand domains through an intelligent fallback c
 
 ## ⚡ Quick Start
 
-### 1. Clone & Initialize
+### 1. Clone & Run Unit Tests
 ```bash
 git clone https://github.com/Kamran5H/SourceGenius.git
 cd SourceGenius
 
-# Setup Python environment
-python -m venv .venv
-.venv\Scripts\activate
-
-# Install dependencies
-pip install playwright requests beautifulsoup4
-playwright install chromium
+# Run the 65-test verification suite (Node.js built-in test runner)
+npm test
 ```
 
-### 2. Launch Local Reader
+### 2. Launch Local Playwright Reader
 ```bash
-# Start the local Playwright brand reader
-python brand_reader_v2.py
+cd amazon-playwright-scraper
+npm install
+node server.js
 ```
 
 ### 3. Load Extension in Chrome
 1. Navigate to `chrome://extensions/` in Google Chrome.
 2. Enable **Developer mode**.
-3. Click **Load unpacked** and select the `brand-finder-extension-v7.1.11/` folder.
+3. Click **Load unpacked** and select the `brand-finder-extension-v7.1.11/` folder (and optionally `sg-vpn-controller/`).
 4. Open the Source Genius Sidepanel and begin sourcing!
 
 ---
@@ -135,7 +131,7 @@ Copyright (c) 2024-2026 **Kamran Ashraf**.
 *AI Systems Architect • Computational Physical Chemist • Automation Pioneer*
 
 [![Developer Profile](https://img.shields.io/badge/GitHub-Kamran5H-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/Kamran5H)
-[![Developer Portfolio](https://img.shields.io/badge/Portfolio-Visit%20Website-00F2FE?style=flat-square&logo=vercel&logoColor=black)](https://kamran5h.github.io/Portfolio/)
+[![Developer Portfolio](https://img.shields.io/badge/Portfolio-Visit%20Website-00F2FE?style=flat-square&logo=vercel&logoColor=black)](https://kamranashraf.is-a.dev)
 [![Contact Email](https://img.shields.io/badge/Email-chkamran32b%40gmail.com-EA4335?style=flat-square&logo=gmail&logoColor=white)](mailto:chkamran32b@gmail.com)
 
 </div>

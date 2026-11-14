@@ -7,3 +7,5 @@ scrapped/
 # later; the extension ID is already pinned via the manifest "key" field).
 sg-main-extension-private-key.pem
 *.pem
+
+.claude/
